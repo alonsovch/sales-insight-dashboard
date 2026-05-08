@@ -56,7 +56,7 @@ Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
 - **Reviewers**: code-reviewer.
 - **Bloqueos**: T03.
 
-### [ ] T05 — Ventanas y agregaciones (`src/lib/window.ts`)
+### [x] T05 — Ventanas y agregaciones (`src/lib/window.ts`) ✓ chat-1 · 2026-05-08
 - **Archivos**: `src/lib/window.ts`.
 - **Detalle**: implementar exactamente la firma de la skill `window-comparator`: `getWindow`, `sumWindow`, `meanWindow`, `medianWindow`, `weightedAvg`, `rateWindow`, `winRateWindow`, `delta`. Todas puras, todas filtran nulls correctamente.
 - **Reviewers**: metric-reviewer + code-reviewer.
