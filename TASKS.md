@@ -82,25 +82,25 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track A — Detector de insights
 
-#### [ ] T08 — Reglas individuales (`src/insights/rules/*.ts`)
+#### [~] T08 — Reglas individuales (`src/insights/rules/*.ts`) (chat-2A)
 - **Archivos**: `src/insights/rules/stalePile.ts`, `dealCycle.ts`, `responseTime.ts`, `funnelStep.ts`, `winRate.ts`, `supportLoad.ts`.
 - **Detalle**: cada archivo exporta `{ kind, trigger, score, build }` siguiendo skill `insight-rules`. Trigger devuelve boolean; score retorna número; build retorna `Insight` final.
 - **Reviewers**: insight-detector + code-reviewer.
 - **Bloqueos**: T03, T05, T06.
 
-#### [ ] T09 — Detector principal (`src/insights/detect.ts`)
+#### [~] T09 — Detector principal (`src/insights/detect.ts`) (chat-2A)
 - **Archivos**: `src/insights/detect.ts`.
 - **Detalle**: `detectInsights(dataset): Insight[]` ordenado. Itera reglas, ordena por severity → score, devuelve top 3. Caso `all_quiet` cuando ninguna dispara.
 - **Reviewers**: insight-detector + code-reviewer.
 - **Bloqueos**: T08.
 
-#### [ ] T10 — Builders de headline (`src/insights/headline.ts`)
+#### [~] T10 — Builders de headline (`src/insights/headline.ts`) (chat-2A)
 - **Archivos**: `src/insights/headline.ts`.
 - **Detalle**: funciones puras que generan strings de headline para cada `kind`. Usadas por las reglas. Tono según skill (directo, cifra primero).
 - **Reviewers**: insight-detector.
 - **Bloqueos**: T03, T06.
 
-#### [ ] T_VAL_A — Validación contra los 4 datasets
+#### [~] T_VAL_A — Validación contra los 4 datasets (chat-2A)
 - **Archivos**: ninguno (solo ejecución).
 - **Detalle**: correr `/analyze-dataset A`, `B`, `C`, `D`. Verificar que cada uno produce el headline esperado de PRD §2.1. Si un umbral no encaja, ajustarlo en la regla correspondiente y volver a correr.
 - **Reviewers**: insight-detector.
@@ -108,19 +108,19 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track B — Componentes de métricas
 
-#### [ ] T11 — `MetricCard.tsx`
+#### [~] T11 — `MetricCard.tsx` (chat-2B)
 - **Archivos**: `src/components/MetricCard.tsx`.
 - **Detalle**: recibe `{ metricDef, current, previous, window }`. Usa `formatMetricValue`, `formatDelta`, `severityOfDelta`. Maneja `null` → `—`. Muestra unidad. No hardcodea ningún detalle por métrica.
 - **Reviewers**: metric-reviewer + ui-reviewer.
 - **Bloqueos**: T03, T06, T07.
 
-#### [ ] T12 — `Sparkline.tsx`
+#### [~] T12 — `Sparkline.tsx` (chat-2B)
 - **Archivos**: `src/components/Sparkline.tsx`.
 - **Detalle**: Recharts `<LineChart>` minimalista. `connectNulls={false}`. Sin ejes salvo outliers. Color sigue severidad del delta total.
 - **Reviewers**: ui-reviewer + code-reviewer.
 - **Bloqueos**: T03.
 
-#### [ ] T13 — `Funnel.tsx`
+#### [~] T13 — `Funnel.tsx` (chat-2B)
 - **Archivos**: `src/components/Funnel.tsx`.
 - **Detalle**: pasos `traffic → leads → qualified → deals → won` con tasas y delta vs ventana previa (en pp). Usa `rateWindow` de `lib/window`. Visual: barras horizontales decrecientes con número visible.
 - **Reviewers**: metric-reviewer + ui-reviewer.
@@ -128,19 +128,19 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track C — Componentes de UI / shell
 
-#### [ ] T14 — `InsightHeadline.tsx`
+#### [~] T14 — `InsightHeadline.tsx` (chat-2C)
 - **Archivos**: `src/components/InsightHeadline.tsx`.
 - **Detalle**: hero del insight prioritario. Texto grande, color por severity (high=rojo, medium=ámbar, positive=verde, info=neutro). Ícono y palabra acompañando el color (a11y). Lista compacta de "supportingMetrics".
 - **Reviewers**: ui-reviewer + insight-detector.
 - **Bloqueos**: T03, T06, T07.
 
-#### [ ] T15 — `DatasetSelector.tsx`
+#### [~] T15 — `DatasetSelector.tsx` (chat-2C)
 - **Archivos**: `src/components/DatasetSelector.tsx`.
 - **Detalle**: tabs A/B/C/D, accesible por teclado, focus ring visible. `aria-label` en el grupo.
 - **Reviewers**: ui-reviewer.
 - **Bloqueos**: T03.
 
-#### [ ] T16 — `MetricsGrid.tsx`
+#### [~] T16 — `MetricsGrid.tsx` (chat-2C)
 - **Archivos**: `src/components/MetricsGrid.tsx`.
 - **Detalle**: grid del resto de métricas (las que no están en el headline). Usa `MetricCard` en loop. Sección secundaria, no domina visualmente.
 - **Reviewers**: ui-reviewer + metric-reviewer.
