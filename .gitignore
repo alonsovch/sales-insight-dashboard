@@ -40,3 +40,6 @@ coverage/
 
 # enunciado (no es código)
 task.pdf
+
+# prompts internos (no van al repo público)
+PROMPTS.md

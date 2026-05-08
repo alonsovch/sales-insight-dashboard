@@ -222,11 +222,12 @@ Solo lectura/tests. No se pisan.
 
 ## Fase 5 — Cierre (secuencial)
 
-### [ ] T22 — README final (1 página)
+### [x] T22 — README final (1 página) ✓ chat-5 · 2026-05-08
 - **Archivos**: `README.md`.
 - **Detalle**: invocar agente `readme-drafter`. Sólo dos secciones: "Decisiones técnicas" y "Segunda iteración" + bloque corto de "Cómo correrlo".
 - **Reviewers**: ninguno (es prosa).
 - **Bloqueos**: T19, T20, T21.
+- **Cierre** (chat-5 · 2026-05-08): readme-drafter generó README de 1 página con tesis (3 frases), bloque "Cómo correrlo", 7 bullets de "Decisiones técnicas" (stack, separación de capas, reglas de dominio incluyendo el bug doble FIX-01/FIX-15 sobre stale_deals, detector modular con firma evaluate(days), tests sólo sobre lógica pura con metrics.json real, estado mínimo con Context, validación de boundary en loadMetrics) y 8 bullets de "Segunda iteración" (uno por ítem PRD §8.2 con la razón).
 
 ### [ ] T23 — Repo en GitHub
 - **Archivos**: ninguno (operación gh).
