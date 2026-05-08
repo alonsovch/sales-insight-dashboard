@@ -128,13 +128,13 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track C — Componentes de UI / shell
 
-#### [~] T14 — `InsightHeadline.tsx` (chat-2C)
+#### [x] T14 — `InsightHeadline.tsx` ✓ chat-2C · 2026-05-08
 - **Archivos**: `src/components/InsightHeadline.tsx`.
 - **Detalle**: hero del insight prioritario. Texto grande, color por severity (high=rojo, medium=ámbar, positive=verde, info=neutro). Ícono y palabra acompañando el color (a11y). Lista compacta de "supportingMetrics".
 - **Reviewers**: ui-reviewer + insight-detector.
 - **Bloqueos**: T03, T06, T07.
 
-#### [~] T15 — `DatasetSelector.tsx` (chat-2C)
+#### [x] T15 — `DatasetSelector.tsx` ✓ chat-2C · 2026-05-08
 - **Archivos**: `src/components/DatasetSelector.tsx`.
 - **Detalle**: tabs A/B/C/D, accesible por teclado, focus ring visible. `aria-label` en el grupo.
 - **Reviewers**: ui-reviewer.
