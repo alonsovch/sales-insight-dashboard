@@ -170,23 +170,41 @@ Necesita todo lo anterior. Un solo chat.
 
 Solo lectura/tests. No se pisan.
 
-### [ ] T19 — Tests de utils puras (Vitest)
+### [x] T19 — Tests de utils puras (Vitest) ✓ chat-4A · 2026-05-08
 - **Archivos**: `vitest.config.ts`, `src/lib/window.test.ts`, `src/lib/format.test.ts`, `src/insights/detect.test.ts`.
 - **Detalle**: tests unitarios sobre utilidades puras. Usar `metrics.json` real para `detect.test.ts` — verificar que A/B/C/D producen el headline esperado. NO testear render banal.
 - **Reviewers**: code-reviewer.
 - **Bloqueos**: T05, T06, T09.
 
-### [ ] T20 — Verificación end-to-end con chrome-devtools
+### [~] T20 — Verificación end-to-end con chrome-devtools (chat-4B)
 - **Archivos**: ninguno (solo verificación).
 - **Detalle**: correr comando `/verify-app`. Validar que A/B/C/D producen headlines distintos consistentes con PRD §2.1. Sin errores en consola. A11y básico.
 - **Reviewers**: ui-reviewer.
 - **Bloqueos**: T18.
 
-### [ ] T21 — Code review final del repo
+### [~] T21 — Code review final del repo (chat-4C)
 - **Archivos**: ninguno (solo lectura).
 - **Detalle**: correr `code-reviewer` sobre todo `src/`. Limpiar cualquier `// TODO` huérfano, código muerto, deps no usadas.
 - **Reviewers**: code-reviewer.
 - **Bloqueos**: T18.
+- **Hallazgos** (chat-4C · 2026-05-08): code-reviewer corrido sobre todo `src/`. `npm run typecheck` y `npm run lint` pasan limpios. Cero `TODO/FIXME/XXX/HACK` huérfanos. 14 hallazgos abiertos como `FIX-01..FIX-14` abajo. Veredicto del reviewer: **CAMBIOS REQUERIDOS** (2 BLOCKER + 2 MAJOR + 10 MINOR).
+
+#### Hallazgos abiertos (de T21)
+
+- [ ] **FIX-01** — `src/insights/rules/stalePile.ts:20-21` — [Regla dominio] `stale_deals` se agrega con `meanWindow` (media de los días de la ventana), violando PRD §5.4 que lo define como **conteo a fin de día**. Lo correcto es el último valor no nulo de la ventana (consistente con `MetricsGrid` que usa `endOfDay` para la misma métrica). El trigger compara `mean(last7)` vs `mean(prev30)` con semánticas distintas. **BLOCKER**.
+- [ ] **FIX-02** — `src/lib/window.ts:91-99` — [Código muerto] `delta()` exportado pero nunca importado en producción (solo en `window.test.ts`, que aún no existe en repo). **MINOR**.
+- [ ] **FIX-03** — `src/insights/detect.ts:20` — [Código muerto] El campo `score` de la interfaz `Rule` nunca se invoca en `detectInsights`; el score que importa viene del `Insight.score` que produce `build`. El método `score` por regla es muerto. **MINOR**.
+- [ ] **FIX-04** — `src/components/Sparkline.tsx` — [Código muerto] El componente está implementado y exportado pero **ningún archivo lo importa**. Sale del scope explícito del PRD §3 y de T12 era requerido, pero T16/T17 no lo consumen. Decidir: integrar en `MetricCard`/`MetricsGrid` o borrar. **MAJOR**.
+- [ ] **FIX-05** — `src/main.tsx:3` — [Anti-patrón CLAUDE.md] `import App from './App'` debería ser `import App from '@/App'` para uniformidad con el resto del repo. **MINOR**.
+- [ ] **FIX-06** — `src/insights/rules/*.ts` (todos) — [Anti-patrón] Cada regla recomputa ventanas de 30 días tres veces (`trigger`, `score`, `build`). Re-cómputo innecesario en cada cambio de dataset. Considerar memoizar `compute(days)` por dataset o invocarlo una sola vez en `detectInsights`. **MINOR**.
+- [ ] **FIX-07** — `src/components/InsightHeadline.tsx:67-77` vs `src/lib/format.ts:69-80` — [Inconsistencia] Dos implementaciones paralelas de `WindowName → label`: `WINDOW_LABEL` (record literal en componente) y `formatWindowLabel` (helper en lib). Riesgo de divergencia. Consolidar en `format.ts`. **MINOR**.
+- [ ] **FIX-08** — `src/components/Funnel.tsx:18` — [Inconsistencia] `Intl.NumberFormat("en-US")` instanciado de nuevo en el componente; `format.ts` ya tiene `NUMBER_FMT`. Exportar y reutilizar. **MINOR**.
+- [ ] **FIX-09** — `src/insights/rules/stalePile.ts:63` — [Regla dominio] El `SupportMetric` reporta `current: c.staleLast7` (la media) pero `window.current = "last7"`. Semánticamente inconsistente: `InsightHeadline` lo renderiza como valor puntual cuando es una media. Depende de FIX-01. **BLOCKER**.
+- [ ] **FIX-10** — `src/data/types.ts:3-14` — [Anti-patrón CLAUDE.md] `MetricKey` está hardcodeado como union type. CLAUDE.md pide tipos derivados de `metadata.metrics`. Si se renombra/añade una métrica, el type queda desincronizado en silencio. **MINOR**.
+- [ ] **FIX-11** — `src/data/loadMetrics.ts:48` — [Tipo] `return value as Dataset` es cast no verificado al final de `assertDatasetShape`; `DayPoint.metrics` no se valida key por key. El cast es válido como boundary, pero la cobertura de validación se queda corta vs la promesa del nombre. **MINOR**.
+- [ ] **FIX-12** — `src/components/MetricsGrid.tsx:1` — [Tipo] Importa `DayPoint` pero solo lo consume la función local `aggregateMetric`. Acoplado a FIX-13. **MINOR**.
+- [ ] **FIX-13** — `src/components/MetricsGrid.tsx:17-32` — [Anti-patrón CLAUDE.md] `AGGREGATION` (mapa métrica→agregación) y `aggregateMetric` son lógica de dominio pura (PRD §5.4) viviendo dentro de `components/`. Debería estar en `lib/` para que cualquier componente la consuma sin invertir la dependencia. **MAJOR**.
+- [ ] **FIX-14** — `src/insights/detect.ts:8` — [Tipo] `medianWindow` y `sumWindow` se importan en `detect.ts` solo para `buildAllQuiet`. `detect.ts` mezcla orquestación de reglas con cómputo directo del caso `all_quiet`. Considerar mover `buildAllQuiet` a una regla más en `rules/`. **MINOR**.
 
 ---
 
