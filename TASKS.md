@@ -82,25 +82,25 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track A — Detector de insights
 
-#### [~] T08 — Reglas individuales (`src/insights/rules/*.ts`) (chat-2A)
+#### [x] T08 — Reglas individuales (`src/insights/rules/*.ts`) ✓ chat-2A · 2026-05-08
 - **Archivos**: `src/insights/rules/stalePile.ts`, `dealCycle.ts`, `responseTime.ts`, `funnelStep.ts`, `winRate.ts`, `supportLoad.ts`.
 - **Detalle**: cada archivo exporta `{ kind, trigger, score, build }` siguiendo skill `insight-rules`. Trigger devuelve boolean; score retorna número; build retorna `Insight` final.
 - **Reviewers**: insight-detector + code-reviewer.
 - **Bloqueos**: T03, T05, T06.
 
-#### [~] T09 — Detector principal (`src/insights/detect.ts`) (chat-2A)
+#### [x] T09 — Detector principal (`src/insights/detect.ts`) ✓ chat-2A · 2026-05-08
 - **Archivos**: `src/insights/detect.ts`.
 - **Detalle**: `detectInsights(dataset): Insight[]` ordenado. Itera reglas, ordena por severity → score, devuelve top 3. Caso `all_quiet` cuando ninguna dispara.
 - **Reviewers**: insight-detector + code-reviewer.
 - **Bloqueos**: T08.
 
-#### [~] T10 — Builders de headline (`src/insights/headline.ts`) (chat-2A)
+#### [x] T10 — Builders de headline (`src/insights/headline.ts`) ✓ chat-2A · 2026-05-08
 - **Archivos**: `src/insights/headline.ts`.
 - **Detalle**: funciones puras que generan strings de headline para cada `kind`. Usadas por las reglas. Tono según skill (directo, cifra primero).
 - **Reviewers**: insight-detector.
 - **Bloqueos**: T03, T06.
 
-#### [~] T_VAL_A — Validación contra los 4 datasets (chat-2A)
+#### [x] T_VAL_A — Validación contra los 4 datasets ✓ chat-2A · 2026-05-08
 - **Archivos**: ninguno (solo ejecución).
 - **Detalle**: correr `/analyze-dataset A`, `B`, `C`, `D`. Verificar que cada uno produce el headline esperado de PRD §2.1. Si un umbral no encaja, ajustarlo en la regla correspondiente y volver a correr.
 - **Reviewers**: insight-detector.

@@ -134,10 +134,12 @@ Si nada de lo anterior dispara, devolver:
 
 Ordenar candidatos por:
 1. Severity: `high > medium > positive > info`.
-2. Score (descendente).
-3. Si empatan, preferir el que pueda accionarse hoy: cleanup pipeline > respuesta > funnel > soporte.
+2. Accionabilidad (kind priority): `stale_pile > deal_cycle > response_time > funnel_step > win_rate > support_load`.
+3. Score descendente.
 
 El #1 es el headline del día. Los #2 y #3 (si tienen severity ≥ medium o positive) aparecen como "también ojo a esto".
+
+**Por qué accionabilidad antes que score**: el score de cada regla está en una escala distinta (ratio para stale_pile, días para deal_cycle, puntos porcentuales para win_rate). Compararlos directamente no tiene sentido. Validado en chat-2A · 2026-05-08: dataset A disparaba dealCycle como headline porque su score en días (7.495) > score de stalePile en ratio-1 (0.536), aunque PRD §2.1 exige stalePile como headline. Ajuste documentado: priorizar kind_priority sobre score dentro de la misma severidad.
 
 ## Ajuste de umbrales
 
