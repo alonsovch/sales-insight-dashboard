@@ -140,7 +140,7 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 - **Reviewers**: ui-reviewer.
 - **Bloqueos**: T03.
 
-#### [~] T16 — `MetricsGrid.tsx` (chat-2C)
+#### [x] T16 — `MetricsGrid.tsx` ✓ chat-2C · 2026-05-08
 - **Archivos**: `src/components/MetricsGrid.tsx`.
 - **Detalle**: grid del resto de métricas (las que no están en el headline). Usa `MetricCard` en loop. Sección secundaria, no domina visualmente.
 - **Reviewers**: ui-reviewer + metric-reviewer.
