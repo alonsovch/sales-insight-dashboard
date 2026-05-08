@@ -229,11 +229,12 @@ Solo lectura/tests. No se pisan.
 - **Bloqueos**: T19, T20, T21.
 - **Cierre** (chat-5 · 2026-05-08): readme-drafter generó README de 1 página con tesis (3 frases), bloque "Cómo correrlo", 7 bullets de "Decisiones técnicas" (stack, separación de capas, reglas de dominio incluyendo el bug doble FIX-01/FIX-15 sobre stale_deals, detector modular con firma evaluate(days), tests sólo sobre lógica pura con metrics.json real, estado mínimo con Context, validación de boundary en loadMetrics) y 8 bullets de "Segunda iteración" (uno por ítem PRD §8.2 con la razón).
 
-### [ ] T23 — Repo en GitHub
+### [x] T23 — Repo en GitHub ✓ chat-5 · 2026-05-08
 - **Archivos**: ninguno (operación gh).
 - **Detalle**: `git init` (si falta), commit inicial, `gh repo create palvi-prueba-tecnica --public --source=. --push`. Verificar que el repo es accesible públicamente.
 - **Reviewers**: ninguno.
 - **Bloqueos**: T22.
+- **Cierre** (chat-5 · 2026-05-08): repo ya inicializado con historia previa (no se hizo git init nuevo). PROMPTS.md destrackeado y añadido a .gitignore antes de pushear (verificado 404 en remoto). Repo creado como `alonsovch/sales-insight-dashboard` (nombre descriptivo, no "palvi-prueba-tecnica") vía `gh repo create --public --source=. --push`. Verificación: `gh repo view` reporta `isPrivate: false`, `visibility: PUBLIC`, default branch `main`. Curl HTTP 200 en https://github.com/alonsovch/sales-insight-dashboard.
 
 ### [ ] T24 — Video walkthrough (manual, no Claude)
 - **Archivos**: ninguno.
