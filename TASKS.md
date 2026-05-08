@@ -1,0 +1,241 @@
+# TASKS.md — Plan de ejecución
+
+Tareas atómicas para construir la app. Diseñadas para **paralelizarse en chats independientes** sin pisarse archivos.
+
+## Cómo se usa este archivo
+
+1. Cada chat de Claude Code que arranca lee `CLAUDE.md` + `PRD.md` + este archivo.
+2. El chat toma las tareas que le fueron asignadas (ver `PROMPTS.md`).
+3. Antes de empezar una tarea: marcar `[~]` (in_progress) y poner el ID del chat.
+4. Al terminar: ver "Definition of Done por tarea" en `CLAUDE.md` y marcar `[x]` con sello (`✓ <chat-id> · <fecha>`).
+5. Si una tarea queda bloqueada: marcar `[!]` con motivo, NO seguir con dependientes.
+
+## Convenciones
+
+- **ID**: `Txx` correlativo. NO se reutilizan al borrar.
+- **Estado**: `[ ]` pending, `[~]` in_progress, `[x]` done, `[!]` blocked.
+- **Archivos**: lista exacta. Si una tarea toca un archivo no listado, primero actualizar la tarea.
+- **Reviewers**: agentes que deben aprobar antes de marcar done.
+- **Bloqueos**: lista de IDs de los que depende.
+
+---
+
+## Fase 0 — Fundación (secuencial)
+
+Crea el esqueleto del proyecto. Bloquea todo lo demás. Un solo chat.
+
+### [x] T01 — Scaffold Vite + React + TS estricto + Tailwind + Recharts ✓ chat-0 · 2026-05-08
+- **Archivos**: `package.json`, `tsconfig.json`, `vite.config.ts`, `tailwind.config.js`, `postcss.config.js`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`.
+- **Comandos**: `npm create vite@latest . -- --template react-ts`, `npm i -D tailwindcss postcss autoprefixer`, `npx tailwindcss init -p`, `npm i recharts`.
+- **Detalle**: TS con `strict: true`, `noUncheckedIndexedAccess: true`. Alias `@/` → `src/`. Tailwind activo en `index.css`. App.tsx renderiza un `Hello world` provisional.
+- **Reviewers**: code-reviewer.
+- **Bloqueos**: ninguno.
+- **DoD extra**: `npm run dev` arranca y muestra "Hello".
+
+### [x] T02 — Mover dataset a `public/` ✓ chat-0 · 2026-05-08
+- **Archivos**: `public/metrics.json` (copia desde raíz).
+- **Detalle**: copiar, NO mover (mantener original en raíz por seguridad). Verificar que `fetch('/metrics.json')` funciona en dev.
+- **Reviewers**: ninguno.
+- **Bloqueos**: T01.
+
+---
+
+## Fase 1 — Tipos + lib pura (secuencial, bloquea Fase 2)
+
+Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
+
+### [ ] T03 — Tipos del dominio (`src/data/types.ts`)
+- **Archivos**: `src/data/types.ts`.
+- **Detalle**: tipos `Dataset`, `MetricDef`, `DayPoint`, `MetricKey` (union derivado de las 11 keys del enunciado), `Direction`, `WindowName`, `Insight`, `Severity`, `InsightKind`. Sin lógica.
+- **Reviewers**: code-reviewer.
+- **Bloqueos**: T01.
+
+### [ ] T04 — Loader (`src/data/loadMetrics.ts`)
+- **Archivos**: `src/data/loadMetrics.ts`.
+- **Detalle**: `loadMetrics(): Promise<Record<DatasetName, Dataset>>`. Hace `fetch('/metrics.json')`, parsea, valida shape mínimo (que existan las 4 keys A/B/C/D), lanza error si falla. NO oculta errores.
+- **Reviewers**: code-reviewer.
+- **Bloqueos**: T03.
+
+### [ ] T05 — Ventanas y agregaciones (`src/lib/window.ts`)
+- **Archivos**: `src/lib/window.ts`.
+- **Detalle**: implementar exactamente la firma de la skill `window-comparator`: `getWindow`, `sumWindow`, `meanWindow`, `medianWindow`, `weightedAvg`, `rateWindow`, `winRateWindow`, `delta`. Todas puras, todas filtran nulls correctamente.
+- **Reviewers**: metric-reviewer + code-reviewer.
+- **Bloqueos**: T03.
+
+### [ ] T06 — Formato de métricas (`src/lib/format.ts`)
+- **Archivos**: `src/lib/format.ts`.
+- **Detalle**: implementar `formatMetricValue`, `formatDelta` según skill `metric-formatter`. Tabla de decimales/unidades por métrica. Manejo de `null` → `—`.
+- **Reviewers**: metric-reviewer + code-reviewer.
+- **Bloqueos**: T03.
+
+### [ ] T07 — Severidad por dirección (`src/lib/severity.ts`)
+- **Archivos**: `src/lib/severity.ts`.
+- **Detalle**: `severityOfDelta(direction, delta)` → `"positive" | "neutral" | "negative"`. Mapeo a clases Tailwind centralizado en `severityClasses(severity)`.
+- **Reviewers**: metric-reviewer.
+- **Bloqueos**: T03.
+
+---
+
+## Fase 2 — Paralelizable (3 chats simultáneos)
+
+Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisión.
+
+### Track A — Detector de insights
+
+#### [ ] T08 — Reglas individuales (`src/insights/rules/*.ts`)
+- **Archivos**: `src/insights/rules/stalePile.ts`, `dealCycle.ts`, `responseTime.ts`, `funnelStep.ts`, `winRate.ts`, `supportLoad.ts`.
+- **Detalle**: cada archivo exporta `{ kind, trigger, score, build }` siguiendo skill `insight-rules`. Trigger devuelve boolean; score retorna número; build retorna `Insight` final.
+- **Reviewers**: insight-detector + code-reviewer.
+- **Bloqueos**: T03, T05, T06.
+
+#### [ ] T09 — Detector principal (`src/insights/detect.ts`)
+- **Archivos**: `src/insights/detect.ts`.
+- **Detalle**: `detectInsights(dataset): Insight[]` ordenado. Itera reglas, ordena por severity → score, devuelve top 3. Caso `all_quiet` cuando ninguna dispara.
+- **Reviewers**: insight-detector + code-reviewer.
+- **Bloqueos**: T08.
+
+#### [ ] T10 — Builders de headline (`src/insights/headline.ts`)
+- **Archivos**: `src/insights/headline.ts`.
+- **Detalle**: funciones puras que generan strings de headline para cada `kind`. Usadas por las reglas. Tono según skill (directo, cifra primero).
+- **Reviewers**: insight-detector.
+- **Bloqueos**: T03, T06.
+
+#### [ ] T_VAL_A — Validación contra los 4 datasets
+- **Archivos**: ninguno (solo ejecución).
+- **Detalle**: correr `/analyze-dataset A`, `B`, `C`, `D`. Verificar que cada uno produce el headline esperado de PRD §2.1. Si un umbral no encaja, ajustarlo en la regla correspondiente y volver a correr.
+- **Reviewers**: insight-detector.
+- **Bloqueos**: T09.
+
+### Track B — Componentes de métricas
+
+#### [ ] T11 — `MetricCard.tsx`
+- **Archivos**: `src/components/MetricCard.tsx`.
+- **Detalle**: recibe `{ metricDef, current, previous, window }`. Usa `formatMetricValue`, `formatDelta`, `severityOfDelta`. Maneja `null` → `—`. Muestra unidad. No hardcodea ningún detalle por métrica.
+- **Reviewers**: metric-reviewer + ui-reviewer.
+- **Bloqueos**: T03, T06, T07.
+
+#### [ ] T12 — `Sparkline.tsx`
+- **Archivos**: `src/components/Sparkline.tsx`.
+- **Detalle**: Recharts `<LineChart>` minimalista. `connectNulls={false}`. Sin ejes salvo outliers. Color sigue severidad del delta total.
+- **Reviewers**: ui-reviewer + code-reviewer.
+- **Bloqueos**: T03.
+
+#### [ ] T13 — `Funnel.tsx`
+- **Archivos**: `src/components/Funnel.tsx`.
+- **Detalle**: pasos `traffic → leads → qualified → deals → won` con tasas y delta vs ventana previa (en pp). Usa `rateWindow` de `lib/window`. Visual: barras horizontales decrecientes con número visible.
+- **Reviewers**: metric-reviewer + ui-reviewer.
+- **Bloqueos**: T05.
+
+### Track C — Componentes de UI / shell
+
+#### [ ] T14 — `InsightHeadline.tsx`
+- **Archivos**: `src/components/InsightHeadline.tsx`.
+- **Detalle**: hero del insight prioritario. Texto grande, color por severity (high=rojo, medium=ámbar, positive=verde, info=neutro). Ícono y palabra acompañando el color (a11y). Lista compacta de "supportingMetrics".
+- **Reviewers**: ui-reviewer + insight-detector.
+- **Bloqueos**: T03, T06, T07.
+
+#### [ ] T15 — `DatasetSelector.tsx`
+- **Archivos**: `src/components/DatasetSelector.tsx`.
+- **Detalle**: tabs A/B/C/D, accesible por teclado, focus ring visible. `aria-label` en el grupo.
+- **Reviewers**: ui-reviewer.
+- **Bloqueos**: T03.
+
+#### [ ] T16 — `MetricsGrid.tsx`
+- **Archivos**: `src/components/MetricsGrid.tsx`.
+- **Detalle**: grid del resto de métricas (las que no están en el headline). Usa `MetricCard` en loop. Sección secundaria, no domina visualmente.
+- **Reviewers**: ui-reviewer + metric-reviewer.
+- **Bloqueos**: T11.
+
+---
+
+## Fase 3 — Composición (secuencial)
+
+Necesita todo lo anterior. Un solo chat.
+
+### [ ] T17 — `views/Dashboard.tsx`
+- **Archivos**: `src/views/Dashboard.tsx`.
+- **Detalle**: layout principal. `DatasetSelector` arriba, `InsightHeadline` debajo, `Funnel` y `MetricsGrid` debajo. Composición pura, sin lógica.
+- **Reviewers**: ui-reviewer.
+- **Bloqueos**: T14, T15, T16, T13.
+
+### [ ] T18 — `App.tsx` + state global mínimo
+- **Archivos**: `src/App.tsx`, `src/data/DatasetContext.tsx` (Context para `selectedDataset` + datos cargados).
+- **Detalle**: cargar `metrics.json` al mount (con loading/error states), exponer dataset seleccionado vía context, renderizar `Dashboard`.
+- **Reviewers**: code-reviewer + ui-reviewer.
+- **Bloqueos**: T04, T17.
+
+---
+
+## Fase 4 — Validación (paralelizable, 3 chats simultáneos)
+
+Solo lectura/tests. No se pisan.
+
+### [ ] T19 — Tests de utils puras (Vitest)
+- **Archivos**: `vitest.config.ts`, `src/lib/window.test.ts`, `src/lib/format.test.ts`, `src/insights/detect.test.ts`.
+- **Detalle**: tests unitarios sobre utilidades puras. Usar `metrics.json` real para `detect.test.ts` — verificar que A/B/C/D producen el headline esperado. NO testear render banal.
+- **Reviewers**: code-reviewer.
+- **Bloqueos**: T05, T06, T09.
+
+### [ ] T20 — Verificación end-to-end con chrome-devtools
+- **Archivos**: ninguno (solo verificación).
+- **Detalle**: correr comando `/verify-app`. Validar que A/B/C/D producen headlines distintos consistentes con PRD §2.1. Sin errores en consola. A11y básico.
+- **Reviewers**: ui-reviewer.
+- **Bloqueos**: T18.
+
+### [ ] T21 — Code review final del repo
+- **Archivos**: ninguno (solo lectura).
+- **Detalle**: correr `code-reviewer` sobre todo `src/`. Limpiar cualquier `// TODO` huérfano, código muerto, deps no usadas.
+- **Reviewers**: code-reviewer.
+- **Bloqueos**: T18.
+
+---
+
+## Fase 5 — Cierre (secuencial)
+
+### [ ] T22 — README final (1 página)
+- **Archivos**: `README.md`.
+- **Detalle**: invocar agente `readme-drafter`. Sólo dos secciones: "Decisiones técnicas" y "Segunda iteración" + bloque corto de "Cómo correrlo".
+- **Reviewers**: ninguno (es prosa).
+- **Bloqueos**: T19, T20, T21.
+
+### [ ] T23 — Repo en GitHub
+- **Archivos**: ninguno (operación gh).
+- **Detalle**: `git init` (si falta), commit inicial, `gh repo create palvi-prueba-tecnica --public --source=. --push`. Verificar que el repo es accesible públicamente.
+- **Reviewers**: ninguno.
+- **Bloqueos**: T22.
+
+### [ ] T24 — Video walkthrough (manual, no Claude)
+- **Archivos**: ninguno.
+- **Detalle**: grabar 3 min según guion de PRD §9.2. Subir a Loom/YouTube unlisted. NO es tarea de Claude — checklist para el humano.
+- **Reviewers**: humano.
+- **Bloqueos**: T23.
+
+---
+
+## Mapa de dependencias
+
+```
+T01 → T02
+   ↓
+T03 → T04, T05, T06, T07
+              ↓
+              ├── T08 → T09 → T_VAL_A
+              ├── T10
+              ├── T11, T12
+              ├── T13
+              ├── T14, T15
+              └── T16
+                    ↓
+                  T17 → T18
+                          ↓
+                  T19, T20, T21 (paralelo)
+                          ↓
+                        T22 → T23 → T24
+```
+
+## Reglas para evitar colisiones al paralelizar
+
+- **Nunca dos chats sobre el mismo archivo simultáneamente**. Cada track de Fase 2 toca archivos distintos por diseño.
+- Si una tarea de un track necesita un helper que está creando otro track, **NO crear un duplicado**. Marcar la tarea como `[!]` y bloquear hasta que el otro track termine.
+- Antes de empezar un chat nuevo: leer `TASKS.md` actualizado para ver qué está `[~]` (alguien lo está haciendo) y evitar duplicar.
+- Al terminar, **commit del chat** con mensaje `Txx: <subject>`. Esto hace visible el progreso a otros chats.
