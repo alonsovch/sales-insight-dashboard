@@ -44,7 +44,7 @@ Crea el esqueleto del proyecto. Bloquea todo lo demás. Un solo chat.
 
 Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
 
-### [ ] T03 — Tipos del dominio (`src/data/types.ts`)
+### [x] T03 — Tipos del dominio (`src/data/types.ts`) ✓ chat-1 · 2026-05-08
 - **Archivos**: `src/data/types.ts`.
 - **Detalle**: tipos `Dataset`, `MetricDef`, `DayPoint`, `MetricKey` (union derivado de las 11 keys del enunciado), `Direction`, `WindowName`, `Insight`, `Severity`, `InsightKind`. Sin lógica.
 - **Reviewers**: code-reviewer.
