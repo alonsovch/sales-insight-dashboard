@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { Insight, MetricDef, Severity, SupportMetric } from "@/data/types";
 import { formatDelta, formatMetricValue } from "@/lib/format";
 import {
@@ -81,7 +82,10 @@ export default function InsightHeadline({
   metricDefs,
 }: InsightHeadlineProps) {
   const tone = SEVERITY_TONE[insight.severity];
-  const defByKey = new Map(metricDefs.map((m) => [m.key, m]));
+  const defByKey = useMemo(
+    () => new Map(metricDefs.map((m) => [m.key, m])),
+    [metricDefs],
+  );
   const windowLabel = `${WINDOW_LABEL[insight.window.current]} vs ${WINDOW_LABEL[insight.window.previous]}`;
 
   return (
