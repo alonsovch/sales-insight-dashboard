@@ -68,7 +68,7 @@ Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
 - **Reviewers**: metric-reviewer + code-reviewer.
 - **Bloqueos**: T03.
 
-### [ ] T07 — Severidad por dirección (`src/lib/severity.ts`)
+### [x] T07 — Severidad por dirección (`src/lib/severity.ts`) ✓ chat-1 · 2026-05-08
 - **Archivos**: `src/lib/severity.ts`.
 - **Detalle**: `severityOfDelta(direction, delta)` → `"positive" | "neutral" | "negative"`. Mapeo a clases Tailwind centralizado en `severityClasses(severity)`.
 - **Reviewers**: metric-reviewer.
