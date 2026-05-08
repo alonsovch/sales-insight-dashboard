@@ -176,11 +176,20 @@ Solo lectura/tests. No se pisan.
 - **Reviewers**: code-reviewer.
 - **Bloqueos**: T05, T06, T09.
 
-### [~] T20 — Verificación end-to-end con chrome-devtools (chat-4B)
+### [x] T20 — Verificación end-to-end con chrome-devtools ✓ chat-4B · 2026-05-08
 - **Archivos**: ninguno (solo verificación).
 - **Detalle**: correr comando `/verify-app`. Validar que A/B/C/D producen headlines distintos consistentes con PRD §2.1. Sin errores en consola. A11y básico.
 - **Reviewers**: ui-reviewer.
 - **Bloqueos**: T18.
+- **Hallazgos** (chat-4B · 2026-05-08): chrome-devtools MCP no estaba conectado en la sesión; verificación realizada con headless Chrome via CDP (puerto 9333) + Node WebSocket nativo. Dev server arriba en :5173. Los 4 datasets producen headlines literales coincidentes con PRD §2.1: A "Pipeline congestionándose: 176 deals stale, ciclo en 49d (+7d)" (high), B "Sin alertas: día tranquilo" (info), C "Estás cerrando mejor: win rate 40.3% (+12.0pp) — replica lo que cambió" (positive), D "Respuesta más lenta: 41 min en promedio (+23% vs mes pasado) — tumba conversión" (high). Cero warnings React. Cero excepciones. `tablist` accesible (aria-label, aria-selected en cada tab, focus-visible). 3 bugs encontrados abajo. Veredicto: **PASA con observaciones**.
+
+#### Bugs abiertos (de T20)
+
+- [x] **BUG-01** ✓ chat-4D · 2026-05-08 — `src/views/Dashboard.tsx:35` + `src/components/InsightHeadline.tsx:114` — [a11y] La página tiene **dos `<h1>` simultáneos**: el header del dashboard ("Foco del día por dataset") y el headline del insight. Verificado via DOM (`document.querySelectorAll('h1').length === 2`). Viola WCAG 1.3.1 (estructura) — los lectores de pantalla anuncian dos H1 de nivel 1. Fix sugerido: bajar el header del Dashboard a `<p>` (es subtítulo de sección, no documento) o el del InsightHeadline a `<h2>`/`<p>` (ya está envuelto en `section role="status" aria-live="assertive"` que ya lo anuncia). **MINOR a11y**.
+- [x] **BUG-02** ✓ chat-4D · 2026-05-08 — `index.html` / `public/` — [Cosmético] El navegador hace request automático a `/favicon.ico` y obtiene 404 ("Failed to load resource: 404 Not Found" en consola). El HTML referencia `/vite.svg` (200 OK) pero el browser pide favicon.ico igual. Fix: añadir `public/favicon.ico` (o `favicon.svg` referenciado desde `index.html`). **TRIVIAL**.
+- [x] **BUG-03** ✓ chat-4D · 2026-05-08 — `src/components/MetricCard.tsx` (consume `formatWindowLabel` de `lib/format.ts`) — [UX/labelling] La etiqueta `vs últimos 30 días` debajo del delta es ambigua: el delta YA es la comparación last30 vs prev30, pero leído como "delta vs últimos 30 días" parece sugerir que el valor actual se compara contra los últimos 30 días. Fix sugerido: cambiar a `vs 30 días previos` o `30 d previos`. **MINOR UX**.
+
+> Nota: el supporting metric de `stale_deals` con ventanas asimétricas (last7 vs prev30) ya está cubierto por **FIX-01** y **FIX-09** de T21; no se duplica aquí.
 
 ### [~] T21 — Code review final del repo (chat-4C)
 - **Archivos**: ninguno (solo lectura).

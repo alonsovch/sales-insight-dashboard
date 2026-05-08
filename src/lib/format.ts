@@ -66,16 +66,20 @@ export function deltaArrow(delta: number | null): "↑" | "↓" | "→" {
   return delta > 0 ? "↑" : "↓";
 }
 
+// Why: el delta YA es la comparación lastN vs prevN. La versión "vs últimos N días"
+// se leía como "valor actual contra los últimos N días" y confundía al usuario
+// (BUG-03 de T20). La forma abreviada deja explícito el "previos" sin romper layout
+// junto al pill del delta.
 export function formatWindowLabel(
   current: "last7" | "last30" | "last90",
 ): string {
   switch (current) {
     case "last7":
-      return "vs últimos 7 días";
+      return "vs 7 d previos";
     case "last30":
-      return "vs últimos 30 días";
+      return "vs 30 d previos";
     case "last90":
-      return "vs trimestre anterior";
+      return "vs 90 d previos";
   }
 }
 

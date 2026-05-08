@@ -32,9 +32,9 @@ export default function Dashboard() {
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Reporte ejecutivo
             </p>
-            <h1 className="text-lg font-semibold text-slate-900">
+            <p className="text-lg font-semibold text-slate-900">
               Foco del día por dataset
-            </h1>
+            </p>
           </div>
           <DatasetSelector
             datasets={DATASETS}

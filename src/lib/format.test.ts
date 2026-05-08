@@ -103,8 +103,8 @@ describe("deltaArrow", () => {
 
 describe("formatWindowLabel", () => {
   it("maps each declared window to a Spanish label", () => {
-    expect(formatWindowLabel("last7")).toBe("vs últimos 7 días");
-    expect(formatWindowLabel("last30")).toBe("vs últimos 30 días");
-    expect(formatWindowLabel("last90")).toBe("vs trimestre anterior");
+    expect(formatWindowLabel("last7")).toBe("vs 7 d previos");
+    expect(formatWindowLabel("last30")).toBe("vs 30 d previos");
+    expect(formatWindowLabel("last90")).toBe("vs 90 d previos");
   });
 });
