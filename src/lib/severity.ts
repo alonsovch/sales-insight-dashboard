@@ -24,18 +24,6 @@ export function severityClasses(severity: DeltaSeverity): {
   return SEVERITY_CLASSES[severity];
 }
 
-// Why: el ícono refleja mejora/empeora, no la dirección numérica del delta.
-// Para lower_is_better, ↑ significa que la métrica mejoró (el número bajó).
-const SEVERITY_ICONS: Record<DeltaSeverity, string> = {
-  positive: "↑",
-  negative: "↓",
-  neutral: "→",
-};
-
-export function severityIcon(severity: DeltaSeverity): string {
-  return SEVERITY_ICONS[severity];
-}
-
 const SEVERITY_LABELS: Record<DeltaSeverity, string> = {
   positive: "mejora",
   negative: "empeora",

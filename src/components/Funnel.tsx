@@ -1,10 +1,12 @@
 import type { DayPoint, MetricKey, WindowName } from "@/data/types";
-import { NULL_PLACEHOLDER, formatRate, formatRateDelta } from "@/lib/format";
 import {
-  severityClasses,
-  severityIcon,
-  severityOfDelta,
-} from "@/lib/severity";
+  FLAT_DELTA,
+  NULL_PLACEHOLDER,
+  deltaArrow,
+  formatRate,
+  formatRateDelta,
+} from "@/lib/format";
+import { severityClasses, severityOfDelta } from "@/lib/severity";
 import { getWindow, rateWindow, sumWindow } from "@/lib/window";
 
 type FunnelStep = {
@@ -79,6 +81,7 @@ export function Funnel({ days, window, windowLabel }: Props) {
 
           let rateText = "";
           let deltaText = "";
+          let deltaAbs: number | null = null;
           let deltaSeverity: "positive" | "neutral" | "negative" = "neutral";
 
           if (step.rate) {
@@ -90,14 +93,18 @@ export function Funnel({ days, window, windowLabel }: Props) {
             );
             rateText = formatRate(current);
             deltaText = formatRateDelta(current, previous);
-            const deltaAbs =
+            deltaAbs =
               current != null && previous != null ? current - previous : null;
-            // Why: las tasas de conversión del funnel son higher_is_better por
-            // definición de dominio (más conversión siempre es mejor). No hay MetricDef
-            // por tasa, así que no se puede derivar de metadata.
-            deltaSeverity = severityOfDelta("higher_is_better", deltaAbs);
+            // Why: cuando el delta redondea a cero (FLAT_DELTA) tratamos el paso
+            // como neutro; un -0.1pp en una tasa de 2% es ruido, no alerta.
+            // Las tasas del funnel son higher_is_better por definición.
+            deltaSeverity =
+              deltaText === FLAT_DELTA
+                ? "neutral"
+                : severityOfDelta("higher_is_better", deltaAbs);
           }
 
+          const isFlat = deltaText === FLAT_DELTA;
           const classes = severityClasses(deltaSeverity);
           const hasDelta = !!step.rate && deltaText !== NULL_PLACEHOLDER;
 
@@ -131,7 +138,9 @@ export function Funnel({ days, window, windowLabel }: Props) {
                     <span
                       className={`inline-flex items-center gap-1 tabular-nums font-medium ${classes.text}`}
                     >
-                      <span aria-hidden="true">{severityIcon(deltaSeverity)}</span>
+                      <span aria-hidden="true">
+                        {isFlat ? "→" : deltaArrow(deltaAbs)}
+                      </span>
                       {deltaText}
                     </span>
                   )}

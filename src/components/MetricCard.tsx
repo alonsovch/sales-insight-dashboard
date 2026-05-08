@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import type { MetricDef, WindowName } from "@/data/types";
 import {
+  FLAT_DELTA,
   NULL_PLACEHOLDER,
+  deltaArrow,
   formatDelta,
   formatMetricValue,
   formatWindowLabel,
 } from "@/lib/format";
 import {
   severityClasses,
-  severityIcon,
   severityLabel,
   severityOfDelta,
 } from "@/lib/severity";
@@ -33,9 +34,15 @@ export function MetricCard({
 }: Props) {
   const deltaAbs =
     current != null && previous != null ? current - previous : null;
-  const severity = severityOfDelta(metricDef.direction, deltaAbs);
-  const classes = severityClasses(severity);
   const deltaText = formatDelta(metricDef.key, current, previous);
+  // Why: cuando el delta redondea a cero (FLAT_DELTA) lo tratamos como neutro
+  // visualmente, aunque algebraicamente no sea cero exacto. Evita pintar de
+  // rojo un movimiento que el usuario lee como "sin cambio".
+  const isFlat = deltaText === FLAT_DELTA;
+  const severity = isFlat
+    ? "neutral"
+    : severityOfDelta(metricDef.direction, deltaAbs);
+  const classes = severityClasses(severity);
   const hasDelta = deltaText !== NULL_PLACEHOLDER;
   const windowLabel = formatWindowLabel(window.current);
 
@@ -55,7 +62,7 @@ export function MetricCard({
             className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium tabular-nums ${classes.pill}`}
             aria-label={`Delta ${deltaText}, ${severityLabel(severity)}, ${windowLabel}`}
           >
-            <span aria-hidden="true">{severityIcon(severity)}</span>
+            <span aria-hidden="true">{isFlat ? "→" : deltaArrow(deltaAbs)}</span>
             {deltaText}
           </span>
         ) : (

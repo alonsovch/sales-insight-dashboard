@@ -1,9 +1,13 @@
 import { useMemo } from "react";
 import type { Insight, MetricDef, Severity, SupportMetric } from "@/data/types";
-import { formatDelta, formatMetricValue } from "@/lib/format";
+import {
+  FLAT_DELTA,
+  deltaArrow,
+  formatDelta,
+  formatMetricValue,
+} from "@/lib/format";
 import {
   severityClasses,
-  severityIcon,
   severityLabel,
   severityOfDelta,
 } from "@/lib/severity";
@@ -137,14 +141,16 @@ function SupportingMetricItem({
 }) {
   if (!metricDef) return null;
 
-  const deltaSeverity = severityOfDelta(
-    metricDef.direction,
+  const deltaAbs =
     support.current != null && support.previous != null
       ? support.current - support.previous
-      : null,
-  );
-  const cls = severityClasses(deltaSeverity);
+      : null;
   const deltaText = formatDelta(support.key, support.current, support.previous);
+  const isFlat = deltaText === FLAT_DELTA;
+  const deltaSeverity = isFlat
+    ? "neutral"
+    : severityOfDelta(metricDef.direction, deltaAbs);
+  const cls = severityClasses(deltaSeverity);
   const supportWindow = `${WINDOW_LABEL[support.window.current]} vs ${WINDOW_LABEL[support.window.previous]}`;
 
   return (
@@ -159,7 +165,7 @@ function SupportingMetricItem({
         className={`text-xs font-medium ${cls.text}`}
         aria-label={`Delta ${deltaText} (${severityLabel(deltaSeverity)})`}
       >
-        <span aria-hidden="true">{severityIcon(deltaSeverity)} </span>
+        <span aria-hidden="true">{isFlat ? "→" : deltaArrow(deltaAbs)} </span>
         {deltaText}
       </span>
       <span className="text-[11px] text-slate-400">{supportWindow}</span>

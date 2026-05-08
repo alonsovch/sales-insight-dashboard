@@ -7,77 +7,77 @@
       "metrics": [
         {
           "key": "traffic",
-          "label": "Daily visits",
+          "label": "Visitas diarias",
           "unit": "visits",
           "direction": "higher_is_better",
           "description": "Unique visits to the public marketing site."
         },
         {
           "key": "leads_created",
-          "label": "Leads created",
+          "label": "Leads creados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "New leads captured today."
         },
         {
           "key": "leads_qualified",
-          "label": "Leads qualified",
+          "label": "Leads calificados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "Leads marked as qualified by sales today."
         },
         {
           "key": "deals_created",
-          "label": "Deals created",
+          "label": "Deals creados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Sales opportunities opened today."
         },
         {
           "key": "deals_won",
-          "label": "Deals won",
+          "label": "Deals ganados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Deals closed-won today."
         },
         {
           "key": "deals_lost",
-          "label": "Deals lost",
+          "label": "Deals perdidos",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Deals closed-lost today."
         },
         {
           "key": "avg_response_time_min",
-          "label": "Average response time",
+          "label": "Tiempo de respuesta",
           "unit": "min",
           "direction": "lower_is_better",
           "description": "Average time to first sales response on new leads, in minutes."
         },
         {
           "key": "avg_deal_cycle_days",
-          "label": "Average deal cycle",
+          "label": "Ciclo de venta",
           "unit": "days",
           "direction": "lower_is_better",
           "description": "For deals closed today, average days from open to close."
         },
         {
           "key": "stale_deals",
-          "label": "Stale deals",
+          "label": "Deals estancados",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Open deals older than 60 days at end of day."
         },
         {
           "key": "support_tickets_opened",
-          "label": "Support tickets opened",
+          "label": "Tickets nuevos",
           "unit": "tickets",
           "direction": "lower_is_better",
           "description": "Customer support tickets opened today."
         },
         {
           "key": "support_avg_resolution_hours",
-          "label": "Average ticket resolution",
+          "label": "Resolución de tickets",
           "unit": "hours",
           "direction": "lower_is_better",
           "description": "Average resolution time of tickets opened today, in hours."
@@ -5935,77 +5935,77 @@
       "metrics": [
         {
           "key": "traffic",
-          "label": "Daily visits",
+          "label": "Visitas diarias",
           "unit": "visits",
           "direction": "higher_is_better",
           "description": "Unique visits to the public marketing site."
         },
         {
           "key": "leads_created",
-          "label": "Leads created",
+          "label": "Leads creados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "New leads captured today."
         },
         {
           "key": "leads_qualified",
-          "label": "Leads qualified",
+          "label": "Leads calificados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "Leads marked as qualified by sales today."
         },
         {
           "key": "deals_created",
-          "label": "Deals created",
+          "label": "Deals creados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Sales opportunities opened today."
         },
         {
           "key": "deals_won",
-          "label": "Deals won",
+          "label": "Deals ganados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Deals closed-won today."
         },
         {
           "key": "deals_lost",
-          "label": "Deals lost",
+          "label": "Deals perdidos",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Deals closed-lost today."
         },
         {
           "key": "avg_response_time_min",
-          "label": "Average response time",
+          "label": "Tiempo de respuesta",
           "unit": "min",
           "direction": "lower_is_better",
           "description": "Average time to first sales response on new leads, in minutes."
         },
         {
           "key": "avg_deal_cycle_days",
-          "label": "Average deal cycle",
+          "label": "Ciclo de venta",
           "unit": "days",
           "direction": "lower_is_better",
           "description": "For deals closed today, average days from open to close."
         },
         {
           "key": "stale_deals",
-          "label": "Stale deals",
+          "label": "Deals estancados",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Open deals older than 60 days at end of day."
         },
         {
           "key": "support_tickets_opened",
-          "label": "Support tickets opened",
+          "label": "Tickets nuevos",
           "unit": "tickets",
           "direction": "lower_is_better",
           "description": "Customer support tickets opened today."
         },
         {
           "key": "support_avg_resolution_hours",
-          "label": "Average ticket resolution",
+          "label": "Resolución de tickets",
           "unit": "hours",
           "direction": "lower_is_better",
           "description": "Average resolution time of tickets opened today, in hours."
@@ -11863,77 +11863,77 @@
       "metrics": [
         {
           "key": "traffic",
-          "label": "Daily visits",
+          "label": "Visitas diarias",
           "unit": "visits",
           "direction": "higher_is_better",
           "description": "Unique visits to the public marketing site."
         },
         {
           "key": "leads_created",
-          "label": "Leads created",
+          "label": "Leads creados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "New leads captured today."
         },
         {
           "key": "leads_qualified",
-          "label": "Leads qualified",
+          "label": "Leads calificados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "Leads marked as qualified by sales today."
         },
         {
           "key": "deals_created",
-          "label": "Deals created",
+          "label": "Deals creados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Sales opportunities opened today."
         },
         {
           "key": "deals_won",
-          "label": "Deals won",
+          "label": "Deals ganados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Deals closed-won today."
         },
         {
           "key": "deals_lost",
-          "label": "Deals lost",
+          "label": "Deals perdidos",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Deals closed-lost today."
         },
         {
           "key": "avg_response_time_min",
-          "label": "Average response time",
+          "label": "Tiempo de respuesta",
           "unit": "min",
           "direction": "lower_is_better",
           "description": "Average time to first sales response on new leads, in minutes."
         },
         {
           "key": "avg_deal_cycle_days",
-          "label": "Average deal cycle",
+          "label": "Ciclo de venta",
           "unit": "days",
           "direction": "lower_is_better",
           "description": "For deals closed today, average days from open to close."
         },
         {
           "key": "stale_deals",
-          "label": "Stale deals",
+          "label": "Deals estancados",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Open deals older than 60 days at end of day."
         },
         {
           "key": "support_tickets_opened",
-          "label": "Support tickets opened",
+          "label": "Tickets nuevos",
           "unit": "tickets",
           "direction": "lower_is_better",
           "description": "Customer support tickets opened today."
         },
         {
           "key": "support_avg_resolution_hours",
-          "label": "Average ticket resolution",
+          "label": "Resolución de tickets",
           "unit": "hours",
           "direction": "lower_is_better",
           "description": "Average resolution time of tickets opened today, in hours."
@@ -17791,77 +17791,77 @@
       "metrics": [
         {
           "key": "traffic",
-          "label": "Daily visits",
+          "label": "Visitas diarias",
           "unit": "visits",
           "direction": "higher_is_better",
           "description": "Unique visits to the public marketing site."
         },
         {
           "key": "leads_created",
-          "label": "Leads created",
+          "label": "Leads creados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "New leads captured today."
         },
         {
           "key": "leads_qualified",
-          "label": "Leads qualified",
+          "label": "Leads calificados",
           "unit": "leads",
           "direction": "higher_is_better",
           "description": "Leads marked as qualified by sales today."
         },
         {
           "key": "deals_created",
-          "label": "Deals created",
+          "label": "Deals creados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Sales opportunities opened today."
         },
         {
           "key": "deals_won",
-          "label": "Deals won",
+          "label": "Deals ganados",
           "unit": "deals",
           "direction": "higher_is_better",
           "description": "Deals closed-won today."
         },
         {
           "key": "deals_lost",
-          "label": "Deals lost",
+          "label": "Deals perdidos",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Deals closed-lost today."
         },
         {
           "key": "avg_response_time_min",
-          "label": "Average response time",
+          "label": "Tiempo de respuesta",
           "unit": "min",
           "direction": "lower_is_better",
           "description": "Average time to first sales response on new leads, in minutes."
         },
         {
           "key": "avg_deal_cycle_days",
-          "label": "Average deal cycle",
+          "label": "Ciclo de venta",
           "unit": "days",
           "direction": "lower_is_better",
           "description": "For deals closed today, average days from open to close."
         },
         {
           "key": "stale_deals",
-          "label": "Stale deals",
+          "label": "Deals estancados",
           "unit": "deals",
           "direction": "lower_is_better",
           "description": "Open deals older than 60 days at end of day."
         },
         {
           "key": "support_tickets_opened",
-          "label": "Support tickets opened",
+          "label": "Tickets nuevos",
           "unit": "tickets",
           "direction": "lower_is_better",
           "description": "Customer support tickets opened today."
         },
         {
           "key": "support_avg_resolution_hours",
-          "label": "Average ticket resolution",
+          "label": "Resolución de tickets",
           "unit": "hours",
           "direction": "lower_is_better",
           "description": "Average resolution time of tickets opened today, in hours."

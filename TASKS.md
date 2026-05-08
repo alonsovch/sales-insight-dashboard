@@ -152,13 +152,13 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 Necesita todo lo anterior. Un solo chat.
 
-### [ ] T17 — `views/Dashboard.tsx`
+### [x] T17 — `views/Dashboard.tsx` ✓ chat-3 · 2026-05-08
 - **Archivos**: `src/views/Dashboard.tsx`.
 - **Detalle**: layout principal. `DatasetSelector` arriba, `InsightHeadline` debajo, `Funnel` y `MetricsGrid` debajo. Composición pura, sin lógica.
 - **Reviewers**: ui-reviewer.
 - **Bloqueos**: T14, T15, T16, T13.
 
-### [ ] T18 — `App.tsx` + state global mínimo
+### [x] T18 — `App.tsx` + state global mínimo ✓ chat-3 · 2026-05-08
 - **Archivos**: `src/App.tsx`, `src/data/DatasetContext.tsx` (Context para `selectedDataset` + datos cargados).
 - **Detalle**: cargar `metrics.json` al mount (con loading/error states), exponer dataset seleccionado vía context, renderizar `Dashboard`.
 - **Reviewers**: code-reviewer + ui-reviewer.

@@ -17,6 +17,7 @@ const FORMAT_BY_KEY: Record<MetricKey, { decimals: number; suffix: string }> = {
 const NUMBER_FMT = new Intl.NumberFormat("en-US");
 
 export const NULL_PLACEHOLDER = "—";
+export const FLAT_DELTA = "sin cambio";
 
 export function formatMetricValue(
   metricKey: MetricKey,
@@ -41,7 +42,7 @@ export function formatDelta(
   const abs = current - previous;
   const { decimals, suffix } = FORMAT_BY_KEY[metricKey];
   const absText = formatSigned(abs, decimals) + suffix;
-  if (roundsToZero(abs, decimals)) return "→ sin cambio";
+  if (roundsToZero(abs, decimals)) return FLAT_DELTA;
   if (previous === 0) return absText;
   const pct = (abs / previous) * 100;
   return `${absText} (${formatSigned(pct, 1)}%)`;
@@ -53,8 +54,16 @@ export function formatRateDelta(
 ): string {
   if (current == null || previous == null) return NULL_PLACEHOLDER;
   const pp = (current - previous) * 100;
-  if (roundsToZero(pp, 1)) return "→ sin cambio";
+  if (roundsToZero(pp, 1)) return FLAT_DELTA;
   return `${formatSigned(pp, 1)} pp`;
+}
+
+// Why: el ícono refleja la dirección algebraica del delta (sube/baja/igual).
+// El color sigue rigiendo la severidad (mejora/empeora) según `direction`.
+// Mostrar "↑ +34" en rojo es legible; "↓ +34" rojo confunde.
+export function deltaArrow(delta: number | null): "↑" | "↓" | "→" {
+  if (delta == null || delta === 0) return "→";
+  return delta > 0 ? "↑" : "↓";
 }
 
 export function formatWindowLabel(
