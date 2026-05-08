@@ -1,0 +1,88 @@
+import type { MetricKey } from "@/data/types";
+
+const FORMAT_BY_KEY: Record<MetricKey, { decimals: number; suffix: string }> = {
+  traffic: { decimals: 0, suffix: "" },
+  leads_created: { decimals: 0, suffix: "" },
+  leads_qualified: { decimals: 0, suffix: "" },
+  deals_created: { decimals: 0, suffix: "" },
+  deals_won: { decimals: 0, suffix: "" },
+  deals_lost: { decimals: 0, suffix: "" },
+  avg_response_time_min: { decimals: 1, suffix: " min" },
+  avg_deal_cycle_days: { decimals: 1, suffix: " d" },
+  stale_deals: { decimals: 0, suffix: "" },
+  support_tickets_opened: { decimals: 0, suffix: "" },
+  support_avg_resolution_hours: { decimals: 1, suffix: " h" },
+};
+
+const NUMBER_FMT = new Intl.NumberFormat("en-US");
+
+export const NULL_PLACEHOLDER = "—";
+
+export function formatMetricValue(
+  metricKey: MetricKey,
+  value: number | null,
+): string {
+  if (value == null) return NULL_PLACEHOLDER;
+  const { decimals, suffix } = FORMAT_BY_KEY[metricKey];
+  return formatNumber(value, decimals) + suffix;
+}
+
+export function formatRate(value: number | null): string {
+  if (value == null) return NULL_PLACEHOLDER;
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+export function formatDelta(
+  metricKey: MetricKey,
+  current: number | null,
+  previous: number | null,
+): string {
+  if (current == null || previous == null) return NULL_PLACEHOLDER;
+  const abs = current - previous;
+  const { decimals, suffix } = FORMAT_BY_KEY[metricKey];
+  const absText = formatSigned(abs, decimals) + suffix;
+  if (roundsToZero(abs, decimals)) return "→ sin cambio";
+  if (previous === 0) return absText;
+  const pct = (abs / previous) * 100;
+  return `${absText} (${formatSigned(pct, 1)}%)`;
+}
+
+export function formatRateDelta(
+  current: number | null,
+  previous: number | null,
+): string {
+  if (current == null || previous == null) return NULL_PLACEHOLDER;
+  const pp = (current - previous) * 100;
+  if (roundsToZero(pp, 1)) return "→ sin cambio";
+  return `${formatSigned(pp, 1)} pp`;
+}
+
+export function formatWindowLabel(
+  current: "last7" | "last30" | "last90",
+): string {
+  switch (current) {
+    case "last7":
+      return "vs últimos 7 días";
+    case "last30":
+      return "vs últimos 30 días";
+    case "last90":
+      return "vs trimestre anterior";
+  }
+}
+
+function formatNumber(value: number, decimals: number): string {
+  if (decimals === 0 && Math.abs(value) >= 1000) {
+    return NUMBER_FMT.format(Math.round(value));
+  }
+  return value.toFixed(decimals);
+}
+
+function formatSigned(value: number, decimals: number): string {
+  const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+  return sign + formatNumber(Math.abs(value), decimals);
+}
+
+function roundsToZero(value: number, decimals: number): boolean {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) === 0;
+}

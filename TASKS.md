@@ -62,7 +62,7 @@ Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
 - **Reviewers**: metric-reviewer + code-reviewer.
 - **Bloqueos**: T03.
 
-### [ ] T06 — Formato de métricas (`src/lib/format.ts`)
+### [x] T06 — Formato de métricas (`src/lib/format.ts`) ✓ chat-1 · 2026-05-08
 - **Archivos**: `src/lib/format.ts`.
 - **Detalle**: implementar `formatMetricValue`, `formatDelta` según skill `metric-formatter`. Tabla de decimales/unidades por métrica. Manejo de `null` → `—`.
 - **Reviewers**: metric-reviewer + code-reviewer.
