@@ -108,19 +108,19 @@ Cada track toca archivos disjuntos. Pueden correr en chats separados sin colisi�
 
 ### Track B — Componentes de métricas
 
-#### [~] T11 — `MetricCard.tsx` (chat-2B)
+#### [x] T11 — `MetricCard.tsx` ✓ chat-2B · 2026-05-08
 - **Archivos**: `src/components/MetricCard.tsx`.
 - **Detalle**: recibe `{ metricDef, current, previous, window }`. Usa `formatMetricValue`, `formatDelta`, `severityOfDelta`. Maneja `null` → `—`. Muestra unidad. No hardcodea ningún detalle por métrica.
 - **Reviewers**: metric-reviewer + ui-reviewer.
 - **Bloqueos**: T03, T06, T07.
 
-#### [~] T12 — `Sparkline.tsx` (chat-2B)
+#### [x] T12 — `Sparkline.tsx` ✓ chat-2B · 2026-05-08
 - **Archivos**: `src/components/Sparkline.tsx`.
 - **Detalle**: Recharts `<LineChart>` minimalista. `connectNulls={false}`. Sin ejes salvo outliers. Color sigue severidad del delta total.
 - **Reviewers**: ui-reviewer + code-reviewer.
 - **Bloqueos**: T03.
 
-#### [~] T13 — `Funnel.tsx` (chat-2B)
+#### [x] T13 — `Funnel.tsx` ✓ chat-2B · 2026-05-08
 - **Archivos**: `src/components/Funnel.tsx`.
 - **Detalle**: pasos `traffic → leads → qualified → deals → won` con tasas y delta vs ventana previa (en pp). Usa `rateWindow` de `lib/window`. Visual: barras horizontales decrecientes con número visible.
 - **Reviewers**: metric-reviewer + ui-reviewer.
