@@ -5,6 +5,7 @@ import {
   deltaArrow,
   formatDelta,
   formatMetricValue,
+  formatWindowPair,
 } from "@/lib/format";
 import {
   severityClasses,
@@ -64,18 +65,6 @@ const SEVERITY_TONE: Record<Severity, SeverityTone> = {
   },
 };
 
-const WINDOW_LABEL: Record<
-  "last7" | "prev7" | "last30" | "prev30" | "last90" | "prev90",
-  string
-> = {
-  last7: "últimos 7 días",
-  prev7: "7 días previos",
-  last30: "últimos 30 días",
-  prev30: "30 días previos",
-  last90: "últimos 90 días",
-  prev90: "90 días previos",
-};
-
 type InsightHeadlineProps = {
   insight: Insight;
   metricDefs: MetricDef[];
@@ -90,7 +79,10 @@ export default function InsightHeadline({
     () => new Map(metricDefs.map((m) => [m.key, m])),
     [metricDefs],
   );
-  const windowLabel = `${WINDOW_LABEL[insight.window.current]} vs ${WINDOW_LABEL[insight.window.previous]}`;
+  const windowLabel = formatWindowPair(
+    insight.window.current,
+    insight.window.previous,
+  );
 
   return (
     <section
@@ -151,7 +143,10 @@ function SupportingMetricItem({
     ? "neutral"
     : severityOfDelta(metricDef.direction, deltaAbs);
   const cls = severityClasses(deltaSeverity);
-  const supportWindow = `${WINDOW_LABEL[support.window.current]} vs ${WINDOW_LABEL[support.window.previous]}`;
+  const supportWindow = formatWindowPair(
+    support.window.current,
+    support.window.previous,
+  );
 
   return (
     <li className="flex flex-col gap-0.5 rounded-lg bg-white/70 px-3 py-2 ring-1 ring-slate-200">

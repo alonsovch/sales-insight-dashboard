@@ -1,6 +1,7 @@
 import type { DayPoint, Insight, MetricKey } from "@/data/types";
 import { getWindow, rateWindow, sumWindow } from "@/lib/window";
 import { funnelStepHeadline } from "../headline";
+import type { Rule } from "../detect";
 
 const KIND = "funnel_step_dropping" as const;
 const PP_DROP_THRESHOLD = 5;
@@ -52,46 +53,45 @@ function compute(days: DayPoint[]): Computed {
   return { worst, last30, prev30 };
 }
 
-function scoreOf(c: Computed): number {
-  return c.worst?.ppDrop ?? 0;
+function build(c: Computed): Insight {
+  // Why: evaluate solo llama build cuando worst != null;
+  // si llegara aquí null, falla ruidoso.
+  const drop = c.worst;
+  if (drop == null) {
+    throw new Error("funnelStepRule.build llamado sin step disparador");
+  }
+  return {
+    kind: KIND,
+    severity: "medium",
+    headline: funnelStepHeadline({
+      stepKey: drop.step.key,
+      rateLast30: drop.rateLast30,
+      ppDrop: drop.ppDrop,
+    }),
+    supportingMetrics: [
+      {
+        key: drop.step.num,
+        current: sumWindow(c.last30, drop.step.num),
+        previous: sumWindow(c.prev30, drop.step.num),
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: drop.step.den,
+        current: sumWindow(c.last30, drop.step.den),
+        previous: sumWindow(c.prev30, drop.step.den),
+        window: { current: "last30", previous: "prev30" },
+      },
+    ],
+    window: { current: "last30", previous: "prev30" },
+    score: drop.ppDrop,
+  };
 }
 
-export const funnelStepRule = {
+export const funnelStepRule: Rule = {
   kind: KIND,
-  trigger: (days: DayPoint[]) => compute(days).worst != null,
-  score: (days: DayPoint[]) => scoreOf(compute(days)),
-  build(days: DayPoint[]): Insight {
+  evaluate(days) {
     const c = compute(days);
-    // Why: detect.ts solo llama build cuando trigger fue true,
-    // por lo que worst no puede ser null aquí. Si lo es, falla ruidoso.
-    const drop = c.worst;
-    if (drop == null) {
-      throw new Error("funnelStepRule.build llamado sin step disparador");
-    }
-    return {
-      kind: KIND,
-      severity: "medium",
-      headline: funnelStepHeadline({
-        stepKey: drop.step.key,
-        rateLast30: drop.rateLast30,
-        ppDrop: drop.ppDrop,
-      }),
-      supportingMetrics: [
-        {
-          key: drop.step.num,
-          current: sumWindow(c.last30, drop.step.num),
-          previous: sumWindow(c.prev30, drop.step.num),
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: drop.step.den,
-          current: sumWindow(c.last30, drop.step.den),
-          previous: sumWindow(c.prev30, drop.step.den),
-          window: { current: "last30", previous: "prev30" },
-        },
-      ],
-      window: { current: "last30", previous: "prev30" },
-      score: scoreOf(c),
-    };
+    if (c.worst == null) return { fired: false, insight: null };
+    return { fired: true, insight: build(c) };
   },
 };

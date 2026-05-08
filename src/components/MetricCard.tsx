@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { MetricDef, WindowName } from "@/data/types";
+import type { DayPoint, MetricDef, WindowName } from "@/data/types";
 import {
   FLAT_DELTA,
   NULL_PLACEHOLDER,
@@ -13,6 +13,7 @@ import {
   severityLabel,
   severityOfDelta,
 } from "@/lib/severity";
+import { Sparkline } from "@/components/Sparkline";
 
 // Why: el subset de WindowName que tiene formato de label propio en `formatWindowLabel`.
 export type CurrentWindow = Extract<WindowName, "last7" | "last30" | "last90">;
@@ -22,6 +23,7 @@ type Props = {
   current: number | null;
   previous: number | null;
   window: { current: CurrentWindow; previous: WindowName };
+  trendDays?: DayPoint[];
   children?: ReactNode;
 };
 
@@ -30,6 +32,7 @@ export function MetricCard({
   current,
   previous,
   window,
+  trendDays,
   children,
 }: Props) {
   const deltaAbs =
@@ -70,6 +73,14 @@ export function MetricCard({
         )}
         <span className="text-xs text-slate-500">{windowLabel}</span>
       </div>
+      {trendDays && trendDays.length > 0 && (
+        <Sparkline
+          days={trendDays}
+          metricKey={metricDef.key}
+          direction={metricDef.direction}
+          label={metricDef.label}
+        />
+      )}
       {children}
     </article>
   );

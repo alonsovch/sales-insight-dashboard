@@ -88,6 +88,26 @@ export function winRateWindow(window: DayPoint[]): number | null {
   return total === 0 ? null : won / total;
 }
 
+// Why: PRD §5.4 define `stale_deals` como conteo a fin de día. Para una
+// ventana, el valor representativo es el último día con dato (no la suma ni
+// la media). Centralizado aquí para que MetricsGrid y stalePileRule lean la
+// misma semántica.
+export function endOfDayWindow(
+  window: DayPoint[],
+  key: MetricKey,
+): number | null {
+  for (let i = window.length - 1; i >= 0; i--) {
+    const day = window[i];
+    const v = day?.metrics[key];
+    if (v != null) return v;
+  }
+  return null;
+}
+
+// Why: API pública declarada por la skill `window-comparator` (T05). Los
+// componentes calculan abs/pct inline para inyectar el formato; este helper
+// existe para consumidores externos (tests, futuras rutas) y para que la
+// skill esté completa. No borrar sin actualizar la skill.
 export function delta(
   current: number | null,
   previous: number | null,

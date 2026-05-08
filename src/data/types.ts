@@ -1,17 +1,25 @@
 export type DatasetName = "A" | "B" | "C" | "D";
 
-export type MetricKey =
-  | "traffic"
-  | "leads_created"
-  | "leads_qualified"
-  | "deals_created"
-  | "deals_won"
-  | "deals_lost"
-  | "avg_response_time_min"
-  | "avg_deal_cycle_days"
-  | "stale_deals"
-  | "support_tickets_opened"
-  | "support_avg_resolution_hours";
+// Why: el ideal es derivar `MetricKey` de `metadata.metrics`, pero eso
+// requiere validación runtime. Mantenemos el union hardcodeado y declaramos
+// en `loadMetrics.assertDatasetShape` un check explícito que verifica que
+// `metadata.metrics.map(m => m.key)` coincide con esta lista. Si añades una
+// métrica al JSON, el loader fallará ruidoso hasta que la añadas aquí.
+export const METRIC_KEYS = [
+  "traffic",
+  "leads_created",
+  "leads_qualified",
+  "deals_created",
+  "deals_won",
+  "deals_lost",
+  "avg_response_time_min",
+  "avg_deal_cycle_days",
+  "stale_deals",
+  "support_tickets_opened",
+  "support_avg_resolution_hours",
+] as const;
+
+export type MetricKey = (typeof METRIC_KEYS)[number];
 
 export type Direction = "higher_is_better" | "lower_is_better";
 

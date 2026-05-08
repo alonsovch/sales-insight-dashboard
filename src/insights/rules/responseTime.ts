@@ -1,6 +1,7 @@
 import type { DayPoint, Insight } from "@/data/types";
 import { getWindow, sumWindow, weightedAvg } from "@/lib/window";
 import { responseTimeHeadline } from "../headline";
+import type { Rule } from "../detect";
 
 const KIND = "response_time_degraded" as const;
 const RESPONSE_GROWTH_THRESHOLD = 1.2;
@@ -37,35 +38,38 @@ function triggered(c: Computed): boolean {
   return c.respLast30 / c.respPrev30 > RESPONSE_GROWTH_THRESHOLD;
 }
 
-export const responseTimeRule = {
+function build(c: Computed): Insight {
+  return {
+    kind: KIND,
+    severity: "high",
+    headline: responseTimeHeadline({
+      responseLast30: c.respLast30 ?? 0,
+      pctChange: scoreOf(c) * 100,
+    }),
+    supportingMetrics: [
+      {
+        key: "avg_response_time_min",
+        current: c.respLast30,
+        previous: c.respPrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: "leads_qualified",
+        current: c.qualLast30,
+        previous: c.qualPrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+    ],
+    window: { current: "last30", previous: "prev30" },
+    score: scoreOf(c),
+  };
+}
+
+export const responseTimeRule: Rule = {
   kind: KIND,
-  trigger: (days: DayPoint[]) => triggered(compute(days)),
-  score: (days: DayPoint[]) => scoreOf(compute(days)),
-  build(days: DayPoint[]): Insight {
+  evaluate(days) {
     const c = compute(days);
-    return {
-      kind: KIND,
-      severity: "high",
-      headline: responseTimeHeadline({
-        responseLast30: c.respLast30 ?? 0,
-        pctChange: scoreOf(c) * 100,
-      }),
-      supportingMetrics: [
-        {
-          key: "avg_response_time_min",
-          current: c.respLast30,
-          previous: c.respPrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: "leads_qualified",
-          current: c.qualLast30,
-          previous: c.qualPrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-      ],
-      window: { current: "last30", previous: "prev30" },
-      score: scoreOf(c),
-    };
+    if (!triggered(c)) return { fired: false, insight: null };
+    return { fired: true, insight: build(c) };
   },
 };

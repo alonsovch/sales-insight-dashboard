@@ -1,6 +1,7 @@
 import type { DayPoint, Insight } from "@/data/types";
 import { getWindow, medianWindow, sumWindow, winRateWindow } from "@/lib/window";
 import { winRateHeadline } from "../headline";
+import type { Rule } from "../detect";
 
 const KIND = "win_rate_improving" as const;
 const PP_IMPROVEMENT_THRESHOLD = 0.05;
@@ -41,41 +42,44 @@ function triggered(c: Computed): boolean {
   return c.winLast30 - c.winPrev30 > PP_IMPROVEMENT_THRESHOLD;
 }
 
-export const winRateRule = {
+function build(c: Computed): Insight {
+  return {
+    kind: KIND,
+    severity: "positive",
+    headline: winRateHeadline({
+      winRateLast30: c.winLast30 ?? 0,
+      ppGain: scoreOf(c),
+    }),
+    supportingMetrics: [
+      {
+        key: "deals_won",
+        current: c.wonLast30,
+        previous: c.wonPrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: "deals_lost",
+        current: c.lostLast30,
+        previous: c.lostPrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: "avg_deal_cycle_days",
+        current: c.cycleLast30,
+        previous: c.cyclePrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+    ],
+    window: { current: "last30", previous: "prev30" },
+    score: scoreOf(c),
+  };
+}
+
+export const winRateRule: Rule = {
   kind: KIND,
-  trigger: (days: DayPoint[]) => triggered(compute(days)),
-  score: (days: DayPoint[]) => scoreOf(compute(days)),
-  build(days: DayPoint[]): Insight {
+  evaluate(days) {
     const c = compute(days);
-    return {
-      kind: KIND,
-      severity: "positive",
-      headline: winRateHeadline({
-        winRateLast30: c.winLast30 ?? 0,
-        ppGain: scoreOf(c),
-      }),
-      supportingMetrics: [
-        {
-          key: "deals_won",
-          current: c.wonLast30,
-          previous: c.wonPrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: "deals_lost",
-          current: c.lostLast30,
-          previous: c.lostPrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: "avg_deal_cycle_days",
-          current: c.cycleLast30,
-          previous: c.cyclePrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-      ],
-      window: { current: "last30", previous: "prev30" },
-      score: scoreOf(c),
-    };
+    if (!triggered(c)) return { fired: false, insight: null };
+    return { fired: true, insight: build(c) };
   },
 };

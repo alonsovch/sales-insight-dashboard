@@ -6,11 +6,15 @@ import MetricsGrid from "@/components/MetricsGrid";
 import { useDatasetContext } from "@/data/DatasetContext";
 import type { DatasetName, MetricKey } from "@/data/types";
 import { detectInsights } from "@/insights/detect";
+import { formatWindowPair } from "@/lib/format";
 
 const DATASETS: readonly DatasetName[] = ["A", "B", "C", "D"];
 
 const FUNNEL_WINDOW = { current: "last30", previous: "prev30" } as const;
-const FUNNEL_WINDOW_LABEL = "últimos 30 días vs 30 días previos";
+const FUNNEL_WINDOW_LABEL = formatWindowPair(
+  FUNNEL_WINDOW.current,
+  FUNNEL_WINDOW.previous,
+);
 
 export default function Dashboard() {
   const { datasets, selected, selectDataset } = useDatasetContext();

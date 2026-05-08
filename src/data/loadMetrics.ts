@@ -1,6 +1,8 @@
-import type { Dataset, DatasetName } from "./types";
+import type { Dataset, DatasetName, MetricKey } from "./types";
+import { METRIC_KEYS } from "./types";
 
 const DATASET_NAMES: readonly DatasetName[] = ["A", "B", "C", "D"] as const;
+const EXPECTED_METRIC_KEYS = new Set<MetricKey>(METRIC_KEYS);
 
 export type DatasetMap = Record<DatasetName, Dataset>;
 
@@ -42,8 +44,48 @@ function assertDatasetShape(value: unknown, name: DatasetName): Dataset {
   ) {
     throw new Error(`metrics.json[${name}]: invalid metadata`);
   }
+  const metricsArr = (meta as { metrics: unknown[] }).metrics;
+  const declaredKeys = new Set<string>();
+  for (const m of metricsArr) {
+    if (m === null || typeof m !== "object" || typeof (m as { key?: unknown }).key !== "string") {
+      throw new Error(`metrics.json[${name}]: metric def missing string key`);
+    }
+    declaredKeys.add((m as { key: string }).key);
+  }
+  for (const expected of EXPECTED_METRIC_KEYS) {
+    if (!declaredKeys.has(expected)) {
+      throw new Error(
+        `metrics.json[${name}]: metadata.metrics missing key "${expected}"`,
+      );
+    }
+  }
+  for (const declared of declaredKeys) {
+    if (!EXPECTED_METRIC_KEYS.has(declared as MetricKey)) {
+      throw new Error(
+        `metrics.json[${name}]: metadata.metrics has unknown key "${declared}"`,
+      );
+    }
+  }
+
   if (!Array.isArray(ds.days)) {
     throw new Error(`metrics.json[${name}]: days must be an array`);
+  }
+  for (let i = 0; i < ds.days.length; i++) {
+    const day = ds.days[i];
+    if (day === null || typeof day !== "object") {
+      throw new Error(`metrics.json[${name}].days[${i}]: expected object`);
+    }
+    const dayMetrics = (day as { metrics?: unknown }).metrics;
+    if (dayMetrics === null || typeof dayMetrics !== "object") {
+      throw new Error(`metrics.json[${name}].days[${i}]: missing metrics object`);
+    }
+    for (const expected of EXPECTED_METRIC_KEYS) {
+      if (!(expected in (dayMetrics as Record<string, unknown>))) {
+        throw new Error(
+          `metrics.json[${name}].days[${i}]: missing metric "${expected}"`,
+        );
+      }
+    }
   }
   return value as Dataset;
 }

@@ -1,4 +1,4 @@
-import type { MetricKey } from "@/data/types";
+import type { MetricKey, WindowName } from "@/data/types";
 
 const FORMAT_BY_KEY: Record<MetricKey, { decimals: number; suffix: string }> = {
   traffic: { decimals: 0, suffix: "" },
@@ -14,7 +14,7 @@ const FORMAT_BY_KEY: Record<MetricKey, { decimals: number; suffix: string }> = {
   support_avg_resolution_hours: { decimals: 1, suffix: " h" },
 };
 
-const NUMBER_FMT = new Intl.NumberFormat("en-US");
+export const NUMBER_FMT = new Intl.NumberFormat("en-US");
 
 export const NULL_PLACEHOLDER = "—";
 export const FLAT_DELTA = "sin cambio";
@@ -66,6 +66,15 @@ export function deltaArrow(delta: number | null): "↑" | "↓" | "→" {
   return delta > 0 ? "↑" : "↓";
 }
 
+const WINDOW_PHRASE: Record<WindowName, string> = {
+  last7: "últimos 7 días",
+  prev7: "7 días previos",
+  last30: "últimos 30 días",
+  prev30: "30 días previos",
+  last90: "últimos 90 días",
+  prev90: "90 días previos",
+};
+
 // Why: el delta YA es la comparación lastN vs prevN. La versión "vs últimos N días"
 // se leía como "valor actual contra los últimos N días" y confundía al usuario
 // (BUG-03 de T20). La forma abreviada deja explícito el "previos" sin romper layout
@@ -81,6 +90,13 @@ export function formatWindowLabel(
     case "last90":
       return "vs 90 d previos";
   }
+}
+
+export function formatWindowPair(
+  current: WindowName,
+  previous: WindowName,
+): string {
+  return `${WINDOW_PHRASE[current]} vs ${WINDOW_PHRASE[previous]}`;
 }
 
 function formatNumber(value: number, decimals: number): string {

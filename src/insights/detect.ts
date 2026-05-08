@@ -5,8 +5,7 @@ import type {
   InsightKind,
   Severity,
 } from "@/data/types";
-import { getWindow, medianWindow, sumWindow } from "@/lib/window";
-import { allQuietHeadline } from "./headline";
+import { buildAllQuiet } from "./rules/allQuiet";
 import { dealCycleRule } from "./rules/dealCycle";
 import { funnelStepRule } from "./rules/funnelStep";
 import { responseTimeRule } from "./rules/responseTime";
@@ -14,11 +13,13 @@ import { stalePileRule } from "./rules/stalePile";
 import { supportLoadRule } from "./rules/supportLoad";
 import { winRateRule } from "./rules/winRate";
 
-type Rule = {
+// Why: las reglas exponen `evaluate(days)` que computa la ventana UNA vez y
+// devuelve `{ fired, insight }`. El score real (comparable dentro de la misma
+// regla) vive en `Insight.score`; entre reglas no se comparan scores directos
+// (ratios vs días vs pp) — el orden lo decide severity → kind priority.
+export type Rule = {
   kind: InsightKind;
-  trigger: (days: DayPoint[]) => boolean;
-  score: (days: DayPoint[]) => number;
-  build: (days: DayPoint[]) => Insight;
+  evaluate: (days: DayPoint[]) => { fired: boolean; insight: Insight | null };
 };
 
 const RULES: Rule[] = [
@@ -55,8 +56,9 @@ export function detectInsights(dataset: Dataset): Insight[] {
   const days = dataset.days;
   const fired: Insight[] = [];
   for (const rule of RULES) {
-    if (rule.trigger(days)) {
-      fired.push(rule.build(days));
+    const result = rule.evaluate(days);
+    if (result.fired && result.insight) {
+      fired.push(result.insight);
     }
   }
   if (fired.length === 0) {
@@ -74,38 +76,4 @@ function compareInsights(a: Insight, b: Insight): number {
   const kind = KIND_PRIORITY[b.kind] - KIND_PRIORITY[a.kind];
   if (kind !== 0) return kind;
   return b.score - a.score;
-}
-
-function buildAllQuiet(days: DayPoint[]): Insight {
-  const last30 = getWindow(days, "last30");
-  const prev30 = getWindow(days, "prev30");
-  return {
-    kind: "all_quiet",
-    severity: "info",
-    headline: allQuietHeadline(),
-    // Why: cuando no hay alerta, mostrar deals_won + deals_lost (sustancia
-    // del win rate) y tiempo de respuesta como medida de salud base.
-    supportingMetrics: [
-      {
-        key: "deals_won",
-        current: sumWindow(last30, "deals_won"),
-        previous: sumWindow(prev30, "deals_won"),
-        window: { current: "last30", previous: "prev30" },
-      },
-      {
-        key: "deals_lost",
-        current: sumWindow(last30, "deals_lost"),
-        previous: sumWindow(prev30, "deals_lost"),
-        window: { current: "last30", previous: "prev30" },
-      },
-      {
-        key: "avg_response_time_min",
-        current: medianWindow(last30, "avg_response_time_min"),
-        previous: medianWindow(prev30, "avg_response_time_min"),
-        window: { current: "last30", previous: "prev30" },
-      },
-    ],
-    window: { current: "last30", previous: "prev30" },
-    score: 0,
-  };
 }

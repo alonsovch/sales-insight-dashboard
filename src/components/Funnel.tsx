@@ -2,6 +2,7 @@ import type { DayPoint, MetricKey, WindowName } from "@/data/types";
 import {
   FLAT_DELTA,
   NULL_PLACEHOLDER,
+  NUMBER_FMT,
   deltaArrow,
   formatRate,
   formatRateDelta,
@@ -14,8 +15,6 @@ type FunnelStep = {
   countKey: MetricKey;
   rate?: { num: MetricKey; den: MetricKey };
 };
-
-const NUMBER_FMT = new Intl.NumberFormat("en-US");
 
 // Why: el funnel sigue un orden fijo por definición de dominio (PRD §4.3).
 // No deriva de metadata.metrics porque las tasas de conversión no son MetricDefs propias.

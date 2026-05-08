@@ -1,6 +1,7 @@
 import type { DayPoint, Insight } from "@/data/types";
-import { getWindow, medianWindow, sumWindow } from "@/lib/window";
+import { endOfDayWindow, getWindow, medianWindow, sumWindow } from "@/lib/window";
 import { dealCycleHeadline } from "../headline";
+import type { Rule } from "../detect";
 
 const KIND = "deal_cycle_lengthening" as const;
 const CYCLE_DAY_THRESHOLD = 5;
@@ -21,8 +22,10 @@ function compute(days: DayPoint[]): Computed {
   return {
     cycleLast30: medianWindow(last30, "avg_deal_cycle_days"),
     cyclePrev30: medianWindow(prev30, "avg_deal_cycle_days"),
-    staleLast30: medianWindow(last30, "stale_deals"),
-    stalePrev30: medianWindow(prev30, "stale_deals"),
+    // Why: PRD §5.4 — stale_deals es conteo a fin de día. El valor representativo
+    // de la ventana es el último día con dato, no la mediana de los conteos diarios.
+    staleLast30: endOfDayWindow(last30, "stale_deals"),
+    stalePrev30: endOfDayWindow(prev30, "stale_deals"),
     wonLast30: sumWindow(last30, "deals_won"),
     wonPrev30: sumWindow(prev30, "deals_won"),
   };
@@ -38,45 +41,49 @@ function triggered(c: Computed): boolean {
   return c.cycleLast30 - c.cyclePrev30 > CYCLE_DAY_THRESHOLD;
 }
 
-export const dealCycleRule = {
+function build(c: Computed): Insight {
+  // Why: triggered() garantiza non-null; assert ruidoso si la guarda cambia.
+  if (c.cycleLast30 == null || c.cyclePrev30 == null) {
+    throw new Error("dealCycleRule.build llamado sin cycle data");
+  }
+  const delta = c.cycleLast30 - c.cyclePrev30;
+  return {
+    kind: KIND,
+    severity: "high",
+    headline: dealCycleHeadline({
+      cycleLast30: c.cycleLast30,
+      cycleDeltaDays: delta,
+    }),
+    supportingMetrics: [
+      {
+        key: "avg_deal_cycle_days",
+        current: c.cycleLast30,
+        previous: c.cyclePrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: "stale_deals",
+        current: c.staleLast30,
+        previous: c.stalePrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+      {
+        key: "deals_won",
+        current: c.wonLast30,
+        previous: c.wonPrev30,
+        window: { current: "last30", previous: "prev30" },
+      },
+    ],
+    window: { current: "last30", previous: "prev30" },
+    score: scoreOf(c),
+  };
+}
+
+export const dealCycleRule: Rule = {
   kind: KIND,
-  trigger: (days: DayPoint[]) => triggered(compute(days)),
-  score: (days: DayPoint[]) => scoreOf(compute(days)),
-  build(days: DayPoint[]): Insight {
+  evaluate(days) {
     const c = compute(days);
-    const delta =
-      c.cycleLast30 != null && c.cyclePrev30 != null
-        ? c.cycleLast30 - c.cyclePrev30
-        : 0;
-    return {
-      kind: KIND,
-      severity: "high",
-      headline: dealCycleHeadline({
-        cycleLast30: c.cycleLast30 ?? 0,
-        cycleDeltaDays: delta,
-      }),
-      supportingMetrics: [
-        {
-          key: "avg_deal_cycle_days",
-          current: c.cycleLast30,
-          previous: c.cyclePrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: "stale_deals",
-          current: c.staleLast30,
-          previous: c.stalePrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-        {
-          key: "deals_won",
-          current: c.wonLast30,
-          previous: c.wonPrev30,
-          window: { current: "last30", previous: "prev30" },
-        },
-      ],
-      window: { current: "last30", previous: "prev30" },
-      score: scoreOf(c),
-    };
+    if (!triggered(c)) return { fired: false, insight: null };
+    return { fired: true, insight: build(c) };
   },
 };
