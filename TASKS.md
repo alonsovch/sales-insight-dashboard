@@ -50,7 +50,7 @@ Una sola sesión. Estos archivos son fuente de verdad para todo lo demás.
 - **Reviewers**: code-reviewer.
 - **Bloqueos**: T01.
 
-### [ ] T04 — Loader (`src/data/loadMetrics.ts`)
+### [x] T04 — Loader (`src/data/loadMetrics.ts`) ✓ chat-1 · 2026-05-08
 - **Archivos**: `src/data/loadMetrics.ts`.
 - **Detalle**: `loadMetrics(): Promise<Record<DatasetName, Dataset>>`. Hace `fetch('/metrics.json')`, parsea, valida shape mínimo (que existan las 4 keys A/B/C/D), lanza error si falla. NO oculta errores.
 - **Reviewers**: code-reviewer.
